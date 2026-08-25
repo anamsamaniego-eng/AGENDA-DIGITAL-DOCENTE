@@ -1,0 +1,169 @@
+html<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portafolio Digital Docente</title>
+    <!-- Tailwind CSS (Diseño Sobrio y Adaptable) -->
+    <script src="https://tailwindcss.com"></script>
+    <!-- Chart.js (Generador de Gráficas de Rendimiento) -->
+    <script src="https://jsdelivr.net"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <!-- Barra de Navegación -->
+    <nav class="bg-indigo-900 text-white p-4 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2">📂 Portafolio Docente</h1>
+            <span id="status-offline" class="bg-amber-500 text-xs px-2 py-1 rounded hidden">Modo Offline</span>
+        </div>
+    </nav>
+
+    <!-- Cuerpo Principal -->
+    <div class="container mx-auto p-4 grid grid-cols-1 md:grid-cols-4 gap-6">
+        
+        <!-- Menú Lateral -->
+        <aside class="md:col-span-1 bg-white p-4 rounded-xl shadow-sm border border-slate-200 h-fit">
+            <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Módulos</h2>
+            <ul class="space-y-1">
+                <li><button onclick="switchTab('planificacion')" class="tab-btn w-full text-left px-3 py-2 rounded-lg bg-indigo-50 text-indigo-900 font-medium">📋 Planificaciones</button></li>
+                <li><button onclick="switchTab('notas')" class="tab-btn w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50">📊 Concentrado de Notas</button></li>
+                <li><button onclick="switchTab('graficas')" class="tab-btn w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50">📈 Rendimiento (Gráficas)</button></li>
+                <li><button onclick="switchTab('documentos')" class="tab-btn w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50">📁 Actas y PDF</button></li>
+            </ul>
+        </aside>
+
+        <!-- Contenidos -->
+        <main class="md:col-span-3 bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            
+            <!-- PLANIFICACIONES -->
+            <section id="tab-planificacion" class="tab-content">
+                <h2 class="text-2xl font-bold text-slate-900 mb-4">Planificaciones Curriculares</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div class="p-4 border rounded-lg bg-slate-50">
+                        <h3 class="font-semibold text-indigo-900">🩺 Diagnóstica</h3>
+                        <div id="edit-diag" contenteditable="true" class="mt-2 p-2 bg-white border rounded min-h-[100px] outline-none focus:ring-2 focus:ring-indigo-500">Escribe aquí tu planificación diagnóstica...</div>
+                    </div>
+                    <div class="p-4 border rounded-lg bg-slate-50">
+                        <h3 class="font-semibold text-indigo-900">1️⃣ Primer Trimestre</h3>
+                        <div id="edit-t1" contenteditable="true" class="mt-2 p-2 bg-white border rounded min-h-[100px] outline-none focus:ring-2 focus:ring-indigo-500">Objetivos del T1...</div>
+                    </div>
+                </div>
+                <button onclick="saveData()" class="bg-indigo-900 text-white px-4 py-2 rounded-lg hover:bg-indigo-800 transition">💾 Guardar Planificaciones</button>
+            </section>
+
+            <!-- CONCENTRADO DE NOTAS -->
+            <section id="tab-notas" class="tab-content hidden">
+                <h2 class="text-2xl font-bold text-slate-900 mb-4">Concentrado de Notas</h2>
+                <div class="overflow-x-auto">
+                    <table id="tabla-notas" class="w-full text-left border-collapse border border-slate-200">
+                        <thead>
+                            <tr class="bg-slate-100">
+                                <th class="border p-2">Estudiante</th>
+                                <th class="border p-2 text-center w-20">T1</th>
+                                <th class="border p-2 text-center w-20">T2</th>
+                                <th class="border p-2 text-center w-20">T3</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="border p-2 font-medium">Juan Pérez</td>
+                                <td contenteditable="true" onblur="guardarNotasTabla()" class="border p-2 text-center bg-amber-50">9.5</td>
+                                <td contenteditable="true" onblur="guardarNotasTabla()" class="border p-2 text-center bg-amber-50">8.0</td>
+                                <td contenteditable="true" onblur="guardarNotasTabla()" class="border p-2 text-center bg-amber-50">10</td>
+                            </tr>
+                            <tr>
+                                <td class="border p-2 font-medium">María López</td>
+                                <td contenteditable="true" onblur="guardarNotasTabla()" class="border p-2 text-center bg-amber-50">9.0</td>
+                                <td contenteditable="true" onblur="guardarNotasTabla()" class="border p-2 text-center bg-amber-50">9.5</td>
+                                <td contenteditable="true" onblur="guardarNotasTabla()" class="border p-2 text-center bg-amber-50">8.5</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-slate-400 mt-2 mb-4">* Haz clic en las celdas para modificar las notas. Se guardan automáticamente al salir de la celda.</p>
+                <button onclick="exportarAExcel()" class="bg-emerald-700 text-white px-4 py-2 rounded-lg hover:bg-emerald-600 transition font-medium">📊 Exportar a Excel (.csv)</button>
+            </section>
+
+            <!-- GRÁFICAS -->
+            <section id="tab-graficas" class="tab-content hidden">
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">Rendimiento del Grupo</h2>
+                <p class="text-slate-500 text-sm mb-4">Promedio general calculado automáticamente desde la pestaña de notas.</p>
+                <div class="max-w-xl mx-auto bg-slate-50 p-4 rounded-xl border">
+                    <canvas id="graficoRendimiento"></canvas>
+                </div>
+            </section>
+
+            <!-- DOCUMENTOS ACTAS PDF -->
+            <section id="tab-documentos" class="tab-content hidden">
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">Actas y Documentos Físicos</h2>
+                <div class="p-6 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 text-center mb-6">
+                    <input type="file" id="input-pdf" accept="application/pdf" class="hidden" onchange="guardarPDFLocal()">
+                    <label for="input-pdf" class="cursor-pointer bg-indigo-900 text-white px-4 py-2 rounded-lg hover:bg-indigo-800 transition inline-block font-medium">📎 Seleccionar Acta (PDF)</label>
+                </div>
+                <h3 class="font-bold text-slate-800 mb-2">Mis Archivos Guardados</h3>
+                <ul id="lista-pdfs" class="divide-y divide-slate-100 border rounded-lg bg-white shadow-sm">
+                    <li class="p-3 text-sm text-slate-400 text-center">No hay documentos guardados aún.</li>
+                </ul>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- LOGICA INTEGRADA -->
+    <script>
+        let miGrafico = null;
+
+        // Detector de Internet
+        window.addEventListener('offline', () => document.getElementById('status-offline').classList.remove('hidden'));
+        window.addEventListener('online', () => document.getElementById('status-offline').classList.add('hidden'));
+
+        // Navegación
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('bg-indigo-50', 'text-indigo-900', 'font-medium');
+                b.classList.add('text-slate-600');
+            });
+            event.currentTarget.classList.add('bg-indigo-50', 'text-indigo-900', 'font-medium');
+
+            if(tabId === 'graficas') { inicializarGrafica(); }
+        }
+
+        // Guardar Planificaciones
+        function saveData() {
+            localStorage.setItem('plan_diagnostica', document.getElementById('edit-diag').innerHTML);
+            localStorage.setItem('plan_t1', document.getElementById('edit-t1').innerHTML);
+            alert('¡Planificaciones guardadas localmente!');
+        }
+
+        // Guardar Notas automáticamente
+        function guardarNotasTabla() {
+            const tabla = document.getElementById('tabla-notas');
+            let datosNotas = [];
+            for (let i = 1; i < tabla.rows.length; i++) {
+                let fila = tabla.rows[i];
+                datosNotas.push({
+                    alumno: fila.cells[0].innerText,
+                    t1: fila.cells[1].innerText,
+                    t2: fila.cells[2].innerText,
+                    t3: fila.cells[3].innerText
+                });
+            }
+            localStorage.setItem('notas_docente', JSON.stringify(datosNotas));
+        }
+
+        // Cargar Notas desde Memoria
+        function cargarNotasTabla() {
+            const guardadas = localStorage.getItem('notas_docente');
+            if (!guardadas) return;
+            const datos = JSON.parse(guardadas);
+            const tabla = document.getElementById('tabla-notas');
+            
+            for (let i = 1; i < tabla.rows.length; i++) {
+                let fila = tabla.rows[i];
+                let coincidencia = datos.find(d => d.alumno === fila.cells[0].innerText);
+                if (coincidencia) {
+Usa el código con precaución.fila.cells[1].innerText = coincidencia.t1;fila.cells[2].innerText = coincidencia.t2;fila.cells[3].innerText = coincidencia.t3;}}}// Exportar a Excelfunction exportarAExcel() {const tabla = document.getElementById('tabla-notas');let csv = "";for (let i = 0; i < tabla.rows.length; i++) {let datosFila = [];for (let j = 0; j < tabla.rows[i].cells.length; j++) {datosFila.push("${tabla.rows[i].cells[j].innerText.trim()}");}csv += datosFila.join(";") + "\n";}const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });const link = document.createElement("a");link.href = URL.createObjectURL(blob);link.setAttribute("download", "Concentrado_de_Notas.csv");document.body.appendChild(link);link.click();document.body.removeChild(link);}// Dibujar Gráficafunction inicializarGrafica() {const tabla = document.getElementById('tabla-notas');let alumnos = [], promedios = [];for (let i = 1; i < tabla.rows.length; i++) {let fila = tabla.rows[i];let p = ((parseFloat(fila.cells[1].innerText)||0) + (parseFloat(fila.cells[2].innerText)||0) + (parseFloat(fila.cells[3].innerText)||0)) / 3;alumnos.push(fila.cells[0].innerText);promedios.push(p.toFixed(2));}const ctx = document.getElementById('graficoRendimiento').getContext('2d');if (miGrafico) miGrafico.destroy();miGrafico = new Chart(ctx, {type: 'bar',data: {labels: alumnos,datasets: [{ label: 'Promedio Final', data: promedios, backgroundColor: 'rgba(30, 58, 138, 0.8)' }]},options: { scales: { y: { min: 0, max: 10 } } }});}// Guardar Actas PDFfunction guardarPDFLocal() {const input = document.getElementById('input-pdf');if (!input.files[0]) return;const lector = new FileReader();lector.onload = function(e) {localStorage.setItem('pdf_' + Date.now(), JSON.stringify({ nombre: input.files[0].name, datos: e.target.result }));alert('Acta guardada.');mostrarPDFs();};lector.readAsDataURL(input.files[0]);}// Mostrar PDFsfunction mostrarPDFs() {const lista = document.getElementById('lista-pdfs');lista.innerHTML = '';let contador = 0;for (let i = 0; i < localStorage.length; i++) {let clave = localStorage.key(i);if (clave.startsWith('pdf_')) {contador++;let archivo = JSON.parse(localStorage.getItem(clave));let li = document.createElement('li');li.className = 'p-3 flex justify-between items-center text-sm';li.innerHTML = <span>📄 ${archivo.nombre}</span><a href="${archivo.datos}" download="${archivo.nombre}" class="text-indigo-900 font-bold hover:underline">Descargar</a>;lista.appendChild(li);}}if(contador === 0) lista.innerHTML = 'No hay documentos guardados aún.';}// Carga inicialwindow.addEventListener('DOMContentLoaded', () => {if(localStorage.getItem('plan_diagnostica')) document.getElementById('edit-diag').innerHTML = localStorage.getItem('plan_diagnostica');if(localStorage.getItem('plan_t1')) document.getElementById('edit-t1').innerHTML = localStorage.getItem('plan_t1');cargarNotasTabla();mostrarPDFs();});
